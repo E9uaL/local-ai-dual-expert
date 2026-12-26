@@ -127,6 +127,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .meta { font-size: 11.5px; color: #6B7280; margin-top: 8px; font-family: Consolas, monospace; word-break: break-all; }
   h2.side-h2 { font-size: 13.5px; color: #111827; margin-bottom: 10px; }
   .src-item { background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 6px; padding: 9px 10px; margin-bottom: 8px; }
+  .src-item.filtered { opacity: .65; background: #F9FAFB; border-style: dashed; border-color: #CBD5E1; }
+  .src-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 4px; }
+  .src-tag.ok { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+  .src-tag.drop { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
   .src-id { font-family: Consolas, monospace; font-size: 11px; color: #1E40AF; font-weight: 700; }
   .src-title { font-size: 12px; font-weight: 600; color: #111827; margin: 2px 0; }
   .src-snippet { font-size: 11.5px; color: #4B5563; line-height: 1.45; }
@@ -743,7 +747,13 @@ async function ask() {
     if (d.answer) {
       const fname = d.saved_path ? d.saved_path.split('/').pop() : `zhihu_${d.mode}.md`;
       setDocument(d.answer, `${d.model} 实时生成（已保存至 ${d.saved_path || '本地'}）`, fname);
-      showStatus('', '');
+      if (d.low_confidence) {
+        showStatus(`低置信度保护已触发：知识库最高相似度 ${d.top_dense ?? '-'} < 门禁阈值 ${d.min_dense ?? '-'}，已自动拦截 ${d.filtered_count ?? 0} 张无关参考卡，避免强行拼凑胡编。\n以下输出仅为保守通用框架（不可作为产品设计定案），请先将对应厂商手册/标准 PDF 投入 inbox/ 后再生成正式文档。`, 'warn');
+      } else if (d.filtered_count > 0) {
+        showStatus(`相关性过滤已生效：保留 ${d.accepted_count} 张达标卡片（≥${d.min_dense}），自动拦截 ${d.filtered_count} 张低相关卡片以减少噪音干扰。`, 'info');
+      } else {
+        showStatus('', '');
+      }
       loadDrafts();
     } else if (d.thinking) {
       showStatus('提示：模型仅输出了思考过程（未产出最终正文）。可展开下方查看思考草稿，或取消勾选「开启深度思考」后重试。', 'warn');
@@ -756,10 +766,15 @@ async function ask() {
     }
     const saved = d.saved_path ? ` | saved=${d.saved_path}` : '';
     const ctx = d.num_ctx ? ` | ctx=${d.num_ctx}` : '';
+    const gate = (d.top_dense !== undefined) ? ` | top_dense=${d.top_dense} (kept ${d.accepted_count}/${(d.accepted_count||0)+(d.filtered_count||0)}, >=${d.min_dense})` : '';
     const toks = d.eval_count ? ` | tokens=${d.eval_count} (${d.done_reason || ''})` : '';
-    document.getElementById('metaInfo').textContent = `model=${d.model} | mode=${d.mode} | latency=${d.latency_s}s${ctx}${toks}${saved}`;
+    document.getElementById('metaInfo').textContent = `model=${d.model} | mode=${d.mode} | latency=${d.latency_s}s${ctx}${gate}${toks}${saved}`;
     const srcEl = document.getElementById('sources');
-    srcEl.innerHTML = d.sources.map(s => `<div class="src-item"><div class="src-id">${escHtml(s.chunk_id)} (dense=${escHtml(s.dense_score)})</div><div class="src-title">${escHtml(s.title)}</div><div class="src-snippet">${escHtml(s.snippet)}</div></div>`).join('') || '<div class="stat">无命中参考资料</div>';
+    srcEl.innerHTML = d.sources.map(s => {
+      const ok = s.accepted !== false;
+      const tag = ok ? `<span class="src-tag ok">已采纳</span>` : `<span class="src-tag drop">已拦截</span>`;
+      return `<div class="src-item${ok ? '' : ' filtered'}"><div class="src-id">${escHtml(s.chunk_id)} (dense=${escHtml(s.dense_score)})${tag}</div><div class="src-title">${escHtml(s.title)}</div><div class="src-snippet">${escHtml(s.snippet)}</div></div>`;
+    }).join('') || '<div class="stat">无命中参考资料</div>';
   } catch (e) {
     clearInterval(timer);
     if (e && e.name === 'AbortError') {
@@ -838,21 +853,13 @@ class WorkbenchState:
             time.sleep(2)
         if mode == "nas":
             cols = ["kb_nas_ops"]
-            sys_prompt = (
-                "你是 UGREEN NAS (UGOS Pro) 运维与数据后端专家。严格依据下方参考资料给出精准排查步骤与只读命令；"
-                "涉及 sudo、修改配置或删除数据的命令必须标注风险与回滚方式，并提醒人工确认执行（HITL）。"
-                "结尾标注引用来源 [来源: ...]。"
-            )
+            min_dense = 0.50
         else:
             if collection in ("kb_pe_fundamentals", "kb_pe_frontier", "kb_pe_sim_code"):
                 cols = [collection]
             else:
                 cols = ["kb_pe_fundamentals", "kb_pe_frontier", "kb_pe_sim_code"]
-            sys_prompt = (
-                "你是专注电力电子基础、前沿拓扑与仿真/嵌入式编程的知乎硬核技术专家。"
-                "优先依据下方参考资料回答并标注 [来源: ...]；公式使用规范 LaTeX；"
-                "若资料仅覆盖部分内容，请补充可靠工程共识并区分边界，禁止编造器件参数。"
-            )
+            min_dense = 0.55
 
         hits = []
         per_k = 3 if len(cols) == 1 else 2
@@ -862,8 +869,45 @@ class WorkbenchState:
         hits.sort(key=lambda x: x["dense_score"], reverse=True)
         hits = hits[:4]
 
-        ctx = "\n\n".join(f"[来源: {h['chunk_id']}]\n{h['text']}" for h in hits)
-        user_prompt = f"参考资料：\n{ctx}\n\n问题：{question}"
+        # RAG relevance gate: NEVER force-feed unrelated cards (prevents "Frankenstein stitching")
+        top_dense = round(float(hits[0]["dense_score"]), 4) if hits else 0.0
+        accepted_hits = [h for h in hits if float(h["dense_score"]) >= min_dense]
+        filtered_hits = [h for h in hits if float(h["dense_score"]) < min_dense]
+        low_confidence = len(accepted_hits) == 0
+
+        if mode == "nas":
+            if low_confidence:
+                sys_prompt = (
+                    "你是 UGREEN NAS (UGOS Pro) 运维专家。当前本地知识库**未检索到直接相关的运维手册**。\n"
+                    "1. 开头必须明确提示「当前知识库未覆盖此具体问题，以下仅提供通用只读排查思路」；\n"
+                    "2. 仅给出只读排查命令，禁止编造专有配置路径或参数，涉及变更/sudo/删除必须提醒人工确认（HITL）。"
+                )
+                user_prompt = f"问题：{question}"
+            else:
+                sys_prompt = (
+                    "你是 UGREEN NAS (UGOS Pro) 运维与数据后端专家。严格依据下方已通过相关性检查的参考资料给出精准排查步骤与只读命令；"
+                    "涉及 sudo、修改配置或删除数据的命令必须标注风险与回滚方式，并提醒人工确认执行（HITL）。"
+                    "结尾标注引用来源 [来源: ...]。"
+                )
+                ctx = "\n\n".join(f"[来源: {h['chunk_id']}]\n{h['text']}" for h in accepted_hits)
+                user_prompt = f"参考资料：\n{ctx}\n\n问题：{question}"
+        else:
+            if low_confidence:
+                sys_prompt = (
+                    "你是严谨的电力电子与工业电能质量工程专家。当前本地知识库**未检索到与本问题直接相关的权威资料**（已自动拦截全部低相似度无关卡片，禁止张冠李戴）。\n"
+                    "1. 开头必须明确声明：「当前本地知识库未覆盖该主题，以下仅提供通用工程框架与待核查清单，禁止作为产品设计定案或正式技术说明书。」\n"
+                    "2. 严格禁止将无关拓扑或器件强行套用进本问题；若不确定某缩略词定义、拓扑或标准号，必须明确写「需补充厂商手册/标准资料核实」，严禁编造型号、额定参数或标准条文；\n"
+                    "3. 结尾列出建议用户投递进 `inbox/` 的资料清单。"
+                )
+                user_prompt = f"问题：{question}"
+            else:
+                sys_prompt = (
+                    "你是专注电力电子基础、前沿拓扑、工业电能质量与仿真/嵌入式编程的硬核技术专家。"
+                    "优先依据下方参考资料回答并标注 [来源: ...]；公式使用规范 LaTeX；"
+                    "若资料仅覆盖部分内容，请严格区分「资料明确结论」与「通用工程共识」，严禁强行套用无关拓扑或编造器件型号与参数。"
+                )
+                ctx = "\n\n".join(f"[来源: {h['chunk_id']}]\n{h['text']}" for h in accepted_hits)
+                user_prompt = f"参考资料：\n{ctx}\n\n问题：{question}"
         # Adaptive context window tuned for RTX 4060 Ti 8GB VRAM; unlimited output tokens (-1) with 300s backend fuse
         ctx_map = {
             "qwen3.5:4b": 16384,
@@ -913,7 +957,8 @@ class WorkbenchState:
             {
                 "chunk_id": h["chunk_id"],
                 "title": h["title"],
-                "dense_score": h["dense_score"],
+                "dense_score": round(float(h["dense_score"]), 4),
+                "accepted": float(h["dense_score"]) >= min_dense,
                 "snippet": h["text"][:160].replace("\n", " "),
             }
             for h in hits
@@ -922,6 +967,11 @@ class WorkbenchState:
             "answer": ans,
             "thinking": thinking,
             "sources": sources,
+            "low_confidence": low_confidence,
+            "top_dense": top_dense,
+            "min_dense": min_dense,
+            "accepted_count": len(accepted_hits),
+            "filtered_count": len(filtered_hits),
             "latency_s": latency,
             "num_ctx": num_ctx,
             "num_predict": num_pred,

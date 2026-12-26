@@ -49,6 +49,11 @@ QUERIES: list[tuple[str, str, int]] = [
         '(all:"PLECS" OR all:"Simulink" OR all:"LTspice" OR all:"C2000" OR all:"STM32" OR all:"HIL") AND (all:"power converter" OR all:"DC-DC" OR all:inverter)',
         10,
     ),
+    (
+        "pe_power_quality",
+        '(all:"dynamic voltage restorer" OR all:"voltage sag" OR all:"active power filter" OR all:"STATCOM" OR all:"IEEE 519" OR all:"SEMI F47" OR all:"static bypass" OR all:"harmonic mitigation") AND (all:power OR all:grid OR all:converter OR all:semiconductor)',
+        12,
+    ),
 ]
 
 
@@ -168,6 +173,9 @@ def is_relevant_pe(item: dict) -> bool:
         "soft-switching", "soft switching", "power electronics", "solid-state transformer",
         "solid state transformer", "plecs", "ltspice", "simulink", "c2000", "stm32",
         "dc-dc", "ac-dc", "vrm", "switching loss", "gate driver", "microinverter",
+        "dynamic voltage restorer", "voltage sag", "active power filter", "statcom",
+        "static bypass", "bypass switch", "harmonic mitigation", "power quality",
+        "ieee 519", "semi f47", "thyristor", "dvr ", " dvr", "ups ",
     )
     title_hit = any(k in title_l for k in strong_terms)
     distinct_hits = sum(1 for k in strong_terms if k in blob)
