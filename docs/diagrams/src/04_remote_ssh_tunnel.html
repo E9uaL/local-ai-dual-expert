@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 340px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 4 · 安全远程接入与 SSH 隧道链路</div>
+  <div class="subtitle">通过 Tailscale + SSH 密钥 + 防火墙白名单收口至唯一 22/tcp 入口，本地转发访问 127.0.0.1:11434</div>
+  
+<svg viewBox="0 0 912 260" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  <!-- Laptop -->
+  <rect x="14" y="34" width="186" height="168" rx="8" fill="#FFFFFF" stroke="#374151" stroke-width="1.7"/>
+  <rect x="14" y="34" width="186" height="30" rx="8" fill="#111827"/>
+  <rect x="14" y="52" width="186" height="12" fill="#111827"/>
+  <text x="107" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">办公笔记本</text>
+  <text x="107" y="84" text-anchor="middle" font-size="10" class="mono" fill="#374151">&lt;LAPTOP_TS_IP&gt;</text>
+  <rect x="26" y="96" width="162" height="38" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="107" y="112" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1E40AF">客户端请求</text>
+  <text x="107" y="126" text-anchor="middle" font-size="9.5" class="mono" fill="#1E3A8A">127.0.0.1:11435</text>
+  <rect x="26" y="144" width="162" height="44" rx="5" fill="#F3F4F6" stroke="#D1D5DB"/>
+  <text x="107" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">专用私钥 (隔离 NAS)</text>
+  <text x="107" y="177" text-anchor="middle" font-size="9" class="mono" fill="#4B5563">id_ed25519_gpu</text>
+
+  <!-- Tailscale Tunnel Zone -->
+  <rect x="228" y="64" width="150" height="108" rx="8" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="303" y="86" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E40AF">Tailscale 加密通道</text>
+  <text x="303" y="106" text-anchor="middle" font-size="9.8" class="mono" fill="#111827">TCP 22 (SSH)</text>
+  <text x="303" y="125" text-anchor="middle" font-size="9.2" fill="#374151">仅端口转发 + 密钥认证</text>
+  <rect x="242" y="138" width="122" height="22" rx="4" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="303" y="153" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">11434 不暴露外网/LAN</text>
+
+  <!-- Windows Host Boundary -->
+  <rect x="406" y="18" width="492" height="202" rx="8" fill="#F8FAFC" stroke="#374151" stroke-width="1.7"/>
+  <rect x="406" y="18" width="492" height="28" rx="8" fill="#374151"/>
+  <rect x="406" y="34" width="492" height="12" fill="#374151"/>
+  <text x="652" y="37" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">RTX 4060 Ti Windows 主机 (&lt;GPU_HOST_TS_IP&gt;)</text>
+
+  <!-- Windows sshd -->
+  <rect x="422" y="64" width="176" height="136" rx="6" fill="#FFFFFF" stroke="#9CA3AF"/>
+  <text x="510" y="84" text-anchor="middle" font-size="10.8" font-weight="700" fill="#111827">Windows sshd</text>
+  <text x="434" y="105" font-size="9.3" fill="#374151">• 防火墙仅放行：</text>
+  <text x="442" y="119" font-size="9" class="mono" fill="#1E40AF">&lt;LAPTOP_TS_IP&gt;</text>
+  <text x="442" y="132" font-size="9" class="mono" fill="#1E40AF">LocalSubnet</text>
+  <text x="434" y="151" font-size="9.3" fill="#065F46" font-weight="700">• PasswordAuth: no</text>
+  <text x="434" y="167" font-size="9.3" fill="#065F46" font-weight="700">• PubkeyAuth: yes</text>
+  <text x="434" y="184" font-size="8.8" fill="#6B7280">SID ACL 锁定管理员公钥</text>
+
+  <!-- WSL2 Ubuntu -->
+  <rect x="634" y="64" width="248" height="136" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="758" y="84" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1E40AF">WSL2 Ubuntu 24.04 (mirrored)</text>
+  <rect x="648" y="96" width="220" height="44" rx="5" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="758" y="114" text-anchor="middle" font-size="10.2" font-weight="700" fill="#111827">Ollama v0.40.25</text>
+  <text x="758" y="130" text-anchor="middle" font-size="9.5" class="mono" fill="#1E40AF">绑定 127.0.0.1:11434</text>
+  <rect x="648" y="148" width="220" height="40" rx="5" fill="#ECFDF5" stroke="#86EFAC"/>
+  <text x="758" y="165" text-anchor="middle" font-size="9.8" font-weight="700" fill="#065F46">RTX 4060 Ti (8GB VRAM 直通)</text>
+  <text x="758" y="180" text-anchor="middle" font-size="9" class="mono" fill="#374151">/api/chat · /v1/chat/completions</text>
+
+  <!-- Arrows -->
+  <line x1="200" y1="115" x2="226" y2="115" stroke="#2563EB" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="378" y1="115" x2="420" y2="115" stroke="#2563EB" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="598" y1="118" x2="646" y2="118" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="616" y="110" text-anchor="middle" font-size="8.7" fill="#374151">回环</text>
+
+  <!-- Footer command -->
+  <rect x="14" y="228" width="884" height="24" rx="4" fill="#F3F4F6" stroke="#D1D5DB"/>
+  <text x="456" y="244" text-anchor="middle" font-size="10" class="mono" fill="#111827">ssh -N -L 127.0.0.1:11435:127.0.0.1:11434 &lt;GPU_HOST_ALIAS&gt;   (Day 5 接入 NAS 调度时再按需放行 NAS IP)</text>
+</svg>
+
+</div>
+</body>
+</html>

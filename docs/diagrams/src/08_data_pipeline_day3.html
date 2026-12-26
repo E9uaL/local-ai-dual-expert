@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 390px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 8 · Day 3 数据采集、去重、三路分流与防泄漏管道</div>
+  <div class="subtitle">严格分离「RAG 事实库」「SFT 风格种子」「冻结评估集」，并完成 NAS → 主机本地 SSD 同步</div>
+  
+<svg viewBox="0 0 912 310" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  <!-- Stage 1: Sources -->
+  <text x="95" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#374151">1. 数据源（合规只读）</text>
+  <rect x="10" y="34" width="170" height="72" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="95" y="55" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1E40AF">arXiv 官方 API</text>
+  <text x="95" y="72" text-anchor="middle" font-size="9.5" fill="#374151">LLC / DAB / SiC / GaN</text>
+  <text x="95" y="87" text-anchor="middle" font-size="9.5" fill="#374151">48V / SST / PINN / PLECS</text>
+  <text x="95" y="100" text-anchor="middle" font-size="8.8" fill="#6B7280">限速 ≥3.5s · 礼貌 UA</text>
+
+  <rect x="10" y="120" width="170" height="68" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.5"/>
+  <text x="95" y="142" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065F46">权威人工校验卡片</text>
+  <text x="95" y="160" text-anchor="middle" font-size="9.5" fill="#374151">基础公式 / 损耗 / 磁件</text>
+  <text x="95" y="176" text-anchor="middle" font-size="9.5" fill="#374151">Python / C2000 / LTspice</text>
+
+  <rect x="10" y="202" width="170" height="68" rx="7" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/>
+  <text x="95" y="224" text-anchor="middle" font-size="10.2" font-weight="700" fill="#111827">脱敏运维文档</text>
+  <text x="95" y="242" text-anchor="middle" font-size="9.5" class="mono" fill="#374151">NAS_CHANGELOG.md</text>
+  <text x="95" y="258" text-anchor="middle" font-size="9.5" fill="#374151">UGOS Pro 专有坑位库</text>
+
+  <!-- Stage 2: NAS Ingestion & Gates -->
+  <text x="348" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#374151">2. NAS 清洗与校验闸门</text>
+  <rect x="234" y="34" width="228" height="236" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="348" y="56" text-anchor="middle" font-size="10.2" font-weight="700" class="mono" fill="#111827">~/local_ai_data (/volume1)</text>
+
+  <rect x="250" y="68" width="196" height="44" rx="5" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="348" y="87" text-anchor="middle" font-size="9.8" font-weight="700" fill="#111827">raw/ 原始落盘</text>
+  <text x="348" y="102" text-anchor="middle" font-size="9.2" class="mono" fill="#4B5563">arxiv_pe_YYYYMMDD.jsonl</text>
+
+  <rect x="250" y="124" width="196" height="58" rx="5" fill="#EFF6FF" stroke="#93C5FD"/>
+  <text x="348" y="143" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1E40AF">SQLite 幂等去重 + 相关性过滤</text>
+  <text x="348" y="159" text-anchor="middle" font-size="9.2" fill="#374151">主键 arxiv_id + 标题 SHA256</text>
+  <text x="348" y="173" text-anchor="middle" font-size="9.1" fill="#065F46">实测二次运行: inserted=0, dup=53</text>
+
+  <rect x="250" y="194" width="196" height="62" rx="5" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="348" y="213" text-anchor="middle" font-size="9.8" font-weight="700" fill="#92400E">安全与防泄漏门禁</text>
+  <text x="348" y="230" text-anchor="middle" font-size="9.2" fill="#374151">• 密钥 / 私网 IP 正则扫描 (0 命中)</text>
+  <text x="348" y="246" text-anchor="middle" font-size="9.2" fill="#374151">• eval 与 SFT 哈希零重叠 (0 泄漏)</text>
+
+  <!-- Stage 3: Output Splits -->
+  <text x="618" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#374151">3. 三路分流（严禁混用）</text>
+  <rect x="510" y="34" width="216" height="84" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+  <text x="618" y="54" text-anchor="middle" font-size="10.2" font-weight="700" fill="#065F46">RAG 事实库 (cleaned/)</text>
+  <text x="524" y="72" font-size="9.4" class="mono" fill="#1F2937">kb_pe_fundamentals (7)</text>
+  <text x="524" y="87" font-size="9.4" class="mono" fill="#1F2937">kb_pe_frontier (40 arXiv)</text>
+  <text x="524" y="102" font-size="9.4" class="mono" fill="#1F2937">kb_pe_sim_code (5+10) · nas (10)</text>
+
+  <rect x="510" y="132" width="216" height="64" rx="7" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="618" y="153" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1E40AF">SFT 风格种子 (datasets/)</text>
+  <text x="618" y="170" text-anchor="middle" font-size="9.4" class="mono" fill="#1F2937">dataset_v1.jsonl (4 条范例)</text>
+  <text x="618" y="185" text-anchor="middle" font-size="9" fill="#475569">仅学知乎结构/LaTeX/HITL语气</text>
+
+  <rect x="510" y="210" width="216" height="60" rx="7" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="618" y="231" text-anchor="middle" font-size="10.2" font-weight="700" fill="#991B1B">冻结评估集（禁入训练/RAG）</text>
+  <text x="618" y="248" text-anchor="middle" font-size="9.4" class="mono" fill="#1F2937">eval_set.jsonl (24 题)</text>
+  <text x="618" y="262" text-anchor="middle" font-size="8.9" fill="#991B1B">含 must_include &amp; 幻觉黑名单</text>
+
+  <!-- Stage 4: GPU Host SSD -->
+  <text x="836" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#374151">4. 主机本地 SSD</text>
+  <rect x="768" y="64" width="136" height="176" rx="8" fill="#111827"/>
+  <text x="836" y="92" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">4060 Ti WSL2</text>
+  <text x="836" y="112" text-anchor="middle" font-size="9.2" class="mono" fill="#93C5FD">active_data/</text>
+  <line x1="786" y1="126" x2="886" y2="126" stroke="#374151"/>
+  <text x="836" y="150" text-anchor="middle" font-size="9.5" fill="#E5E7EB">Day 4 建向量库</text>
+  <text x="836" y="170" text-anchor="middle" font-size="9.5" fill="#E5E7EB">QLoRA 微调训练</text>
+  <text x="836" y="190" text-anchor="middle" font-size="9.5" fill="#A7F3D0">eval_set 自动评分</text>
+  <text x="836" y="218" text-anchor="middle" font-size="8.9" fill="#9CA3AF">D: 余 82.5 GB 可用</text>
+
+  <!-- Arrows -->
+  <line x1="180" y1="70" x2="232" y2="88" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+  <line x1="180" y1="154" x2="232" y2="154" stroke="#059669" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+  <line x1="180" y1="236" x2="232" y2="225" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <line x1="348" y1="112" x2="348" y2="122" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="348" y1="182" x2="348" y2="192" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <line x1="462" y1="150" x2="508" y2="76" stroke="#059669" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+  <line x1="462" y1="220" x2="508" y2="164" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+  <line x1="462" y1="236" x2="508" y2="240" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrRed)"/>
+
+  <line x1="726" y1="76" x2="766" y2="128" stroke="#059669" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+  <line x1="726" y1="164" x2="766" y2="164" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+  <line x1="726" y1="240" x2="766" y2="196" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#arrRed)"/>
+
+  <text x="456" y="295" text-anchor="middle" font-size="9.3" fill="#4B5563">零第三方依赖 Python 标准库脚本运行于 NAS（7.5 GiB 内存零压力），通过 tar/SSH 同步至主机本地 SSD 供 Day 4 直接加载</text>
+</svg>
+
+</div>
+</body>
+</html>

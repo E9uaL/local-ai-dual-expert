@@ -1,0 +1,7 @@
+# Copy to `~/local_ai/pipeline/.nas_env` on the GPU host WSL2 with `chmod 600`.
+# Never commit the real `.nas_env` file.
+
+NAS_HOST=<NAS_LAN_IP>
+NAS_USER=<NAS_USER>
+NAS_SSH_KEY=$HOME/.ssh/id_ed25519_nas_pull
+MODEL=qwen3.5:4b

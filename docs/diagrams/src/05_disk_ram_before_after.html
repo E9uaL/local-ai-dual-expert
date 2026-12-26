@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 360px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 5 · Day 1 磁盘迁移与内存保护前后对比</div>
+  <div class="subtitle">实测验证：C 盘解除爆盘风险，WSL2 内存上限回调至物理内存安全区内并挂载 D 盘 Swap</div>
+  
+<svg viewBox="0 0 912 280" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  <!-- Left Card: Disk Migration -->
+  <rect x="8" y="10" width="440" height="258" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="26" y="34" font-size="12.5" font-weight="700" fill="#111827">磁盘可用空间对比（wsl --manage --move）</text>
+  <text x="26" y="51" font-size="9.8" fill="#6B7280">将 42.07 GB Ubuntu ext4.vhdx 从 C 盘迁至 D:\WSL\Ubuntu</text>
+
+  <!-- C drive -->
+  <text x="26" y="84" font-size="11" font-weight="700" fill="#1F2937">C: 系统盘</text>
+  <text x="26" y="106" font-size="9.5" fill="#6B7280">迁移前</text>
+  <rect x="78" y="94" width="30.6" height="18" rx="3" fill="#EF4444"/>
+  <text x="114.6" y="107" font-size="9.8" font-weight="700" fill="#991B1B">14.02 GB（告急）</text>
+  <text x="26" y="132" font-size="9.5" fill="#6B7280">迁移后</text>
+  <rect x="78" y="120" width="120.1" height="18" rx="3" fill="#059669"/>
+  <text x="204.1" y="133" font-size="9.8" font-weight="700" fill="#065F46">55.04 GB（+41.0 GB 净释放）</text>
+
+  <!-- D drive -->
+  <text x="26" y="168" font-size="11" font-weight="700" fill="#1F2937">D: 数据盘</text>
+  <text x="26" y="190" font-size="9.5" fill="#6B7280">迁移前</text>
+  <rect x="78" y="178" width="209.1" height="18" rx="3" fill="#64748B"/>
+  <text x="293.1" y="191" font-size="9.8" font-weight="700" fill="#334155">95.86 GB</text>
+  <text x="26" y="216" font-size="9.5" fill="#6B7280">迁移后</text>
+  <rect x="78" y="204" width="105.8" height="18" rx="3" fill="#2563EB"/>
+  <text x="189.8" y="217" font-size="9.8" font-weight="700" fill="#1E40AF">48.49 GB（含 venv 5.4 GB）</text>
+
+  <rect x="26" y="232" width="404" height="24" rx="4" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="228" y="248" text-anchor="middle" font-size="9.3" fill="#047857">后续已将旧 WSL2 备份迁至 NAS · 当前 C: 59.4 GB / D: 75.4 GB 可用</text>
+
+  <!-- Right Card: .wslconfig RAM & Swap -->
+  <rect x="464" y="10" width="440" height="258" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="482" y="34" font-size="12.5" font-weight="700" fill="#111827">.wslconfig 内存保护前后对比</text>
+  <text x="482" y="51" font-size="9.8" fill="#6B7280">物理内存上限 15.72 GB；修正后增加 D 盘 Swap 与自动回收</text>
+
+  <!-- Baseline axis -->
+  <line x1="510" y1="224" x2="884" y2="224" stroke="#9CA3AF" stroke-width="1.2"/>
+  <!-- Physical RAM red line at 15.72GB (max 24GB -> height 144px, yBase=224 -> 1GB=6px) -->
+  <line x1="510" y1="129.7" x2="884" y2="129.7" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <rect x="760" y="110.7" width="124" height="16" rx="3" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.9"/>
+  <text x="822" y="121.7" text-anchor="middle" font-size="8.7" font-weight="700" fill="#991B1B">物理内存 15.72 GB 红线</text>
+
+  <!-- Y ticks -->
+  <text x="502" y="227" text-anchor="end" font-size="8.8" fill="#6B7280">0</text>
+  <text x="502" y="167" text-anchor="end" font-size="8.8" fill="#6B7280">10G</text>
+  <text x="502" y="107" text-anchor="end" font-size="8.8" fill="#6B7280">20G</text>
+
+  <!-- Before bar: 16GB RAM -->
+  <rect x="536" y="128" width="76" height="96" rx="3" fill="#EF4444" fill-opacity="0.88"/>
+  <text x="574" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">16 GB</text>
+  <text x="574" y="160" text-anchor="middle" font-size="8.6" fill="#FEE2E2">易拖死宿主</text>
+  <text x="574" y="241" text-anchor="middle" font-size="10" font-weight="700" fill="#374151">修正前</text>
+  <text x="574" y="254" text-anchor="middle" font-size="8.6" fill="#6B7280">无 D 盘 Swap</text>
+
+  <!-- After bar: 10GB RAM (solid green) separated visually from 12GB Disk Swap (dashed light blue) -->
+  <rect x="646" y="164" width="78" height="60" rx="3" fill="#059669"/>
+  <text x="685" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">10 GB RAM</text>
+
+  <rect x="740" y="152" width="78" height="72" rx="3" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="4,2"/>
+  <text x="779" y="184" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1E3A8A">12 GB Swap</text>
+  <text x="779" y="199" text-anchor="middle" font-size="8.8" fill="#1E40AF">D:\wsl_swap</text>
+  <text x="779" y="212" text-anchor="middle" font-size="8.2" fill="#475569">(不占物理内存)</text>
+
+  <text x="732" y="241" text-anchor="middle" font-size="10" font-weight="700" fill="#374151">修正后（拆开显示）</text>
+  <text x="732" y="254" text-anchor="middle" font-size="8.8" fill="#065F46">autoMemoryReclaim=gradual</text>
+</svg>
+
+</div>
+</body>
+</html>

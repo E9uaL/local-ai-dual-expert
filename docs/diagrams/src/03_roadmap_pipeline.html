@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 260px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 3 · Local_AI 实施路线图与当前进度</div>
+  <div class="subtitle">策略原则：先跑通 RAG + QLoRA 端到端闭环并建立评估门禁，再按真实短板投入量化、蒸馏与推理加速</div>
+  
+<svg viewBox="0 0 912 180" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  
+  <rect x="4" y="28" width="116" height="106" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="4" y="28" width="116" height="24" rx="7" fill="#059669"/>
+  <rect x="4" y="42" width="116" height="10" fill="#059669"/>
+  <text x="62.0" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Day 0</text>
+  <text x="62.0" y="72" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">立项与架构</text>
+  <text x="62.0" y="91" text-anchor="middle" font-size="9.3" fill="#374151">可行性评估</text>
+  <text x="62.0" y="105" text-anchor="middle" font-size="9.3" fill="#374151">OneNote建库</text>
+  <rect x="34" y="114" width="56" height="15" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
+  <text x="62.0" y="125" text-anchor="middle" font-size="8.6" font-weight="700" fill="#065F46">已完成</text>
+<line x1="121" y1="81" x2="135" y2="81" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="136" y="28" width="116" height="106" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="136" y="28" width="116" height="24" rx="7" fill="#059669"/>
+  <rect x="136" y="42" width="116" height="10" fill="#059669"/>
+  <text x="194.0" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Day 1</text>
+  <text x="194.0" y="72" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">远程与GPU</text>
+  <text x="194.0" y="91" text-anchor="middle" font-size="9.3" fill="#374151">SSH加固 · WSL迁D盘</text>
+  <text x="194.0" y="105" text-anchor="middle" font-size="9.3" fill="#374151">torch CUDA验证</text>
+  <rect x="166" y="114" width="56" height="15" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
+  <text x="194.0" y="125" text-anchor="middle" font-size="8.6" font-weight="700" fill="#065F46">已完成</text>
+<line x1="253" y1="81" x2="267" y2="81" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="268" y="28" width="116" height="106" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="268" y="28" width="116" height="24" rx="7" fill="#059669"/>
+  <rect x="268" y="42" width="116" height="10" fill="#059669"/>
+  <text x="326.0" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Day 2</text>
+  <text x="326.0" y="72" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">推理与基准</text>
+  <text x="326.0" y="91" text-anchor="middle" font-size="9.3" fill="#374151">Ollama 0.40 · 4B/8B</text>
+  <text x="326.0" y="105" text-anchor="middle" font-size="9.3" fill="#374151">速度与幻觉摸底</text>
+  <rect x="298" y="114" width="56" height="15" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
+  <text x="326.0" y="125" text-anchor="middle" font-size="8.6" font-weight="700" fill="#065F46">已完成</text>
+<line x1="385" y1="81" x2="399" y2="81" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="400" y="28" width="116" height="106" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="400" y="28" width="116" height="24" rx="7" fill="#059669"/>
+  <rect x="400" y="42" width="116" height="10" fill="#059669"/>
+  <text x="458.0" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Day 3</text>
+  <text x="458.0" y="72" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">数据与隔离</text>
+  <text x="458.0" y="91" text-anchor="middle" font-size="9.3" fill="#374151">NAS存储 · arXiv抓取</text>
+  <text x="458.0" y="105" text-anchor="middle" font-size="9.3" fill="#374151">SQLite去重+评估集</text>
+  <rect x="430" y="114" width="56" height="15" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
+  <text x="458.0" y="125" text-anchor="middle" font-size="8.6" font-weight="700" fill="#065F46">已完成</text>
+<line x1="517" y1="81" x2="531" y2="81" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="532" y="28" width="116" height="106" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="532" y="28" width="116" height="24" rx="7" fill="#059669"/>
+  <rect x="532" y="42" width="116" height="10" fill="#059669"/>
+  <text x="590.0" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Day 4</text>
+  <text x="590.0" y="72" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">RAG+QLoRA</text>
+  <text x="590.0" y="91" text-anchor="middle" font-size="9.3" fill="#374151">四库RAG + 1.7B微调</text>
+  <text x="590.0" y="105" text-anchor="middle" font-size="9.3" fill="#374151">四组对照验证闭环</text>
+  <rect x="562" y="114" width="56" height="15" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
+  <text x="590.0" y="125" text-anchor="middle" font-size="8.6" font-weight="700" fill="#065F46">已完成</text>
+<line x1="649" y1="81" x2="663" y2="81" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="664" y="28" width="116" height="106" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="664" y="28" width="116" height="24" rx="7" fill="#059669"/>
+  <rect x="664" y="42" width="116" height="10" fill="#059669"/>
+  <text x="722.0" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Day 5</text>
+  <text x="722.0" y="72" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">自动化闭环</text>
+  <text x="722.0" y="91" text-anchor="middle" font-size="9.3" fill="#374151">过滤剪枝 · 83.3%门禁</text>
+  <text x="722.0" y="105" text-anchor="middle" font-size="9.3" fill="#374151">晋升与回滚实测</text>
+  <rect x="694" y="114" width="56" height="15" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
+  <text x="722.0" y="125" text-anchor="middle" font-size="8.6" font-weight="700" fill="#065F46">已完成</text>
+<line x1="781" y1="81" x2="795" y2="81" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="796" y="28" width="116" height="106" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+  <rect x="796" y="28" width="116" height="24" rx="7" fill="#059669"/>
+  <rect x="796" y="42" width="116" height="10" fill="#059669"/>
+  <text x="854.0" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Day 6+</text>
+  <text x="854.0" y="72" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">长期演进</text>
+  <text x="854.0" y="91" text-anchor="middle" font-size="9.3" fill="#374151">投递/质检/工作台</text>
+  <text x="854.0" y="105" text-anchor="middle" font-size="9.3" fill="#374151">已上线 · 持续迭代</text>
+  <rect x="826" y="114" width="56" height="15" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="0.9"/>
+  <text x="854.0" y="125" text-anchor="middle" font-size="8.6" font-weight="700" fill="#065F46">已完成</text>
+
+  <!-- Progress Summary Bar -->
+  <rect x="4" y="152" width="904" height="12" rx="6" fill="#E5E7EB"/>
+  <rect x="4" y="152" width="904" height="12" rx="6" fill="#059669"/>
+  <text x="456" y="176" text-anchor="middle" font-size="9.5" font-weight="700" fill="#065F46">Day 0–6 全部阶段已落地 · 进入电力电子与 NAS 双专家长期持续迭代</text>
+</svg>
+
+</div>
+</body>
+</html>

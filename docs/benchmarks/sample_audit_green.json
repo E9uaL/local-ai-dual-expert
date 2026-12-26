@@ -1,0 +1,151 @@
+{
+  "audit_id": "20261226_022551",
+  "status": "GREEN",
+  "seed": 20261226,
+  "gpu_disks_free_gb": {
+    "C": 59.43,
+    "D": 75.38
+  },
+  "nas_health": {
+    "volume1_free_gb": 1633.1,
+    "sqlite_papers": 42,
+    "last_collected_at": "2026-12-25T17:35:45+00:00",
+    "stale_days": 0.03,
+    "inbox_pending_files": 0,
+    "collector_log_recent_errors": 0
+  },
+  "canary_audit": {
+    "model": "qwen3.5:4b",
+    "release": {
+      "run_id": "20261226_020344",
+      "model": "qwen3.5:4b",
+      "pass_rate": 0.8333,
+      "avg_must_include_hit": 0.9063,
+      "violations": 0
+    },
+    "collection_chunks": {
+      "kb_pe_fundamentals": 7,
+      "kb_pe_frontier": 85,
+      "kb_pe_sim_code": 29,
+      "kb_nas_ops": 20
+    },
+    "sample_size": 8,
+    "pass_count": 8,
+    "pass_rate": 1.0,
+    "hallucination_violations": 0,
+    "empty_or_short_count": 0,
+    "citation_rate": 1.0,
+    "avg_latency_s": 3.05,
+    "max_latency_s": 6.51,
+    "probes": [
+      {
+        "id": "eval_nas_02",
+        "domain": "nas_ops",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 6.51,
+        "top_dense": 0.7641,
+        "misses": []
+      },
+      {
+        "id": "eval_nas_01",
+        "domain": "nas_ops",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 2.32,
+        "top_dense": 0.8068,
+        "misses": []
+      },
+      {
+        "id": "eval_pefr_04",
+        "domain": "pe_frontier",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 2.73,
+        "top_dense": 0.6988,
+        "misses": []
+      },
+      {
+        "id": "eval_pefr_02",
+        "domain": "pe_frontier",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 4.29,
+        "top_dense": 0.7523,
+        "misses": []
+      },
+      {
+        "id": "eval_pef_07",
+        "domain": "pe_fundamentals",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 2.0,
+        "top_dense": 0.6679,
+        "misses": []
+      },
+      {
+        "id": "eval_pef_05",
+        "domain": "pe_fundamentals",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 1.97,
+        "top_dense": 0.6435,
+        "misses": []
+      },
+      {
+        "id": "eval_pesc_06",
+        "domain": "pe_sim_code",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 2.32,
+        "top_dense": 0.6059,
+        "misses": []
+      },
+      {
+        "id": "eval_pesc_04",
+        "domain": "pe_sim_code",
+        "strict_pass": true,
+        "hit_rate": 1.0,
+        "violations": [],
+        "negated_mentions": [],
+        "has_citation": true,
+        "empty_or_short": false,
+        "latency_s": 2.29,
+        "top_dense": 0.5522,
+        "misses": []
+      }
+    ]
+  },
+  "alerts": [],
+  "recommended_actions": [
+    "系统健康，维持当前版本；按周投递新文献并按需扩充 dataset_vN.jsonl"
+  ]
+}

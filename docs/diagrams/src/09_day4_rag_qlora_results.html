@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 410px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 9 · Day 4 四组实验矩阵（RAG vs QLoRA vs RAG+QLoRA）</div>
+  <div class="subtitle">实测验证 RAG 消除专业幻觉的核心价值，同时暴露英文窄摘要在宽泛综述题上的「过度拒答」反例</div>
+  
+<svg viewBox="0 0 912 330" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  <!-- Left Card: 4-way matrix (raw auto-score) -->
+  <rect x="8" y="10" width="444" height="308" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="26" y="34" font-size="12.2" font-weight="700" fill="#111827">四组实验总成绩（24 题冻结评估集）</text>
+  <text x="26" y="50" font-size="9.3" fill="#6B7280">柱高为严格自动通过率（原始未复核）；上方括号标出关键点平均命中率</text>
+
+  <line x1="46" y1="226" x2="430" y2="226" stroke="#9CA3AF" stroke-width="1.2"/>
+  <line x1="46" y1="156.0" x2="430" y2="156.0" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+  <line x1="46" y1="86.0" x2="430" y2="86.0" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+  <text x="40" y="229" text-anchor="end" font-size="8.6" fill="#6B7280">0%</text>
+  <text x="40" y="159.0" text-anchor="end" font-size="8.6" fill="#6B7280">50%</text>
+  <text x="40" y="89.0" text-anchor="end" font-size="8.6" fill="#6B7280">100%</text>
+
+  <!-- A: 20.8% (5/24) hit 50.4% -->
+  <rect x="64" y="196.9" width="68" height="29.1" rx="3" fill="#94A3B8"/>
+  <text x="98" y="178.9" text-anchor="middle" font-size="10.2" font-weight="700" fill="#334155">20.8%</text>
+  <text x="98" y="190.9" text-anchor="middle" font-size="8.2" fill="#64748B">(hit 50.4%)</text>
+  <text x="98" y="242" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">A. 4B基座</text>
+  <text x="98" y="255" text-anchor="middle" font-size="8.5" fill="#6B7280">无 RAG</text>
+
+  <!-- B: 70.8% (17/24) hit 84.7% -->
+  <rect x="158" y="126.9" width="68" height="99.1" rx="3" fill="#059669"/>
+  <text x="192" y="108.9" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065F46">70.8% ★</text>
+  <text x="192" y="120.9" text-anchor="middle" font-size="8.2" fill="#047857">(hit 84.7%)</text>
+  <text x="192" y="242" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">B. 4B+RAG</text>
+  <text x="192" y="255" text-anchor="middle" font-size="8.5" fill="#065F46">+50.0 pp</text>
+
+  <!-- C: 4.2% (1/24) hit 29.4% -->
+  <rect x="252" y="220.1" width="68" height="5.9" rx="2" fill="#CBD5E1"/>
+  <text x="286" y="202.1" text-anchor="middle" font-size="10.2" font-weight="700" fill="#475569">4.2%</text>
+  <text x="286" y="214.1" text-anchor="middle" font-size="8.2" fill="#64748B">(hit 29.4%)</text>
+  <text x="286" y="242" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">C. 1.7B微调</text>
+  <text x="286" y="255" text-anchor="middle" font-size="8.5" fill="#6B7280">无 RAG</text>
+
+  <!-- D: 66.7% (16/24) hit 81.0% -->
+  <rect x="346" y="132.6" width="68" height="93.4" rx="3" fill="#2563EB"/>
+  <text x="380" y="114.6" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E40AF">66.7%</text>
+  <text x="380" y="126.6" text-anchor="middle" font-size="8.2" fill="#1D4ED8">(hit 81.0%)</text>
+  <text x="380" y="242" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">D. 1.7B+RAG</text>
+  <text x="380" y="255" text-anchor="middle" font-size="8.5" fill="#1E40AF">+62.5 pp</text>
+
+  <rect x="24" y="268" width="412" height="38" rx="5" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="230" y="284" text-anchor="middle" font-size="9" fill="#1F2937">人工复核排除 2 条否定句误判后：<tspan font-weight="700" fill="#065F46">B 真实通过 79.2%（19/24，0 幻觉）</tspan></text>
+  <text x="230" y="298" text-anchor="middle" font-size="8.7" fill="#4B5563">结论：知识/公式准确度由 RAG 主导，1.7B 挂 RAG 即可逼近 4B+RAG（且快 20%）</text>
+
+  <!-- Right Card: Per-Domain Baseline vs RAG (qwen3.5:4b) -->
+  <rect x="468" y="10" width="436" height="308" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="486" y="34" font-size="12.2" font-weight="700" fill="#111827">分域对比：qwen3.5:4b 基座 vs 四库混合 RAG</text>
+  <text x="486" y="50" font-size="9.3" fill="#6B7280">灰条 = 无 RAG 基座；彩条 = 挂载对应独立知识库集合</text>
+
+  <!-- Domain 1: pe_fundamentals 28.6 -> 85.7 -->
+  <text x="486" y="84" font-size="10.2" font-weight="700" fill="#111827">电力电子基础 (7题)</text>
+  <rect x="614" y="70" width="60.1" height="12" rx="2" fill="#94A3B8"/>
+  <text x="680.1" y="80" font-size="8.8" fill="#475569">28.6%</text>
+  <rect x="614" y="86" width="180.0" height="13" rx="2" fill="#059669"/>
+  <text x="800.0" y="96" font-size="9" font-weight="700" fill="#065F46">85.7% (复核100%)</text>
+
+  <!-- Domain 2: pe_sim_code 0 -> 71.4 -->
+  <text x="486" y="132" font-size="10.2" font-weight="700" fill="#111827">仿真与编程 (7题)</text>
+  <rect x="614" y="118" width="2" height="12" rx="1" fill="#94A3B8"/>
+  <text x="622" y="128" font-size="8.8" fill="#475569">0.0%</text>
+  <rect x="614" y="134" width="149.9" height="13" rx="2" fill="#059669"/>
+  <text x="769.9" y="144" font-size="9" font-weight="700" fill="#065F46">71.4% (复核85.7%)</text>
+
+  <!-- Domain 3: nas_ops 0 -> 83.3 -->
+  <text x="486" y="180" font-size="10.2" font-weight="700" fill="#111827">NAS 运维 (6题)</text>
+  <rect x="614" y="166" width="2" height="12" rx="1" fill="#94A3B8"/>
+  <text x="622" y="176" font-size="8.8" fill="#475569">0.0%</text>
+  <rect x="614" y="182" width="174.9" height="13" rx="2" fill="#059669"/>
+  <text x="794.9" y="192" font-size="9" font-weight="700" fill="#065F46">83.3% (0 幻觉)</text>
+
+  <!-- Domain 4: pe_frontier 75 -> 25 (RAG regression!) -->
+  <text x="486" y="228" font-size="10.2" font-weight="700" fill="#991B1B">前沿综述 (4题) ⚠</text>
+  <rect x="614" y="214" width="157.5" height="12" rx="2" fill="#94A3B8"/>
+  <text x="777.5" y="224" font-size="8.8" fill="#475569">75.0%</text>
+  <rect x="614" y="230" width="52.5" height="13" rx="2" fill="#D97706"/>
+  <text x="672.5" y="240" font-size="9" font-weight="700" fill="#92400E">25.0% (窄摘要误拒答)</text>
+
+  <!-- QLoRA resource box -->
+  <rect x="486" y="256" width="400" height="50" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="686" y="274" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E40AF">4-bit QLoRA (Qwen3-1.7B, r=16) 资源实测</text>
+  <text x="686" y="290" text-anchor="middle" font-size="9" fill="#1E3A8A">峰值显存 <tspan font-weight="700">3532 MiB</tspan> / 8188 · 峰值内存 <tspan font-weight="700">5029 MiB</tspan> / 10GB · 耗时 <tspan font-weight="700">26.3s</tspan></text>
+  <text x="686" y="302" text-anchor="middle" font-size="8.4" fill="#475569">Loss: 3.67 → 1.82 · Adapter 仅 78 MB（已归档 NAS）</text>
+</svg>
+
+</div>
+</body>
+</html>

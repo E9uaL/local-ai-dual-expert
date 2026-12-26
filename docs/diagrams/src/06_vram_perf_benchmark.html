@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 390px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 6 · RTX 4060 Ti 8GB 显存占用与推理性能对比</div>
+  <div class="subtitle">实测数据来自 ~/local_ai/day2_bench_results.json（排除冷加载与 CODE-1 波动样本，取稳态区间代表值）</div>
+  
+<svg viewBox="0 0 912 310" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  <!-- Left Card: 8GB VRAM Fit -->
+  <rect x="8" y="10" width="468" height="288" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="26" y="34" font-size="12.5" font-weight="700" fill="#111827">显存占用对比（8188 MiB 总显存，num_ctx=4096）</text>
+  <text x="26" y="51" font-size="9.5" fill="#6B7280">含 Windows 桌面常驻占用；超过 8188 MiB 红线将溢出内存并大幅降速</text>
+
+  <!-- 8188 MiB vertical limit line -->
+  <line x1="381.9" y1="70" x2="381.9" y2="238" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="5,3"/>
+  <text x="381.9" y="66" text-anchor="middle" font-size="9" font-weight="700" fill="#991B1B">8188 MiB 上限</text>
+
+  <!-- Row 1: qwen3.5:4b (5134 used, 2816 free, ~238 driver reserved) -->
+  <text x="118" y="103" text-anchor="end" font-size="10.8" font-weight="700" class="mono" fill="#111827">qwen3.5:4b</text>
+  <text x="118" y="116" text-anchor="end" font-size="9" fill="#065F46">主力首选</text>
+  <rect x="126" y="88" width="160.4" height="30" rx="4" fill="#059669"/>
+  <rect x="286.4" y="88" width="88.0" height="30" rx="4" fill="#D1FAE5" stroke="#6EE7B7"/>
+  <rect x="374.4" y="88" width="7.4" height="30" rx="1" fill="#CBD5E1"/>
+  <text x="206.2" y="107" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FFFFFF">5134 MiB (100% GPU)</text>
+  <text x="330.4" y="107" text-anchor="middle" font-size="9.2" font-weight="700" fill="#065F46">余 2816</text>
+
+  <!-- Row 2: qwen3:8b (6830 used, 1120 free, ~238 driver reserved) -->
+  <text x="118" y="160" text-anchor="end" font-size="10.8" font-weight="700" class="mono" fill="#111827">qwen3:8b</text>
+  <text x="118" y="173" text-anchor="end" font-size="9" fill="#1E40AF">对照基座</text>
+  <rect x="126" y="145" width="213.4" height="30" rx="4" fill="#2563EB"/>
+  <rect x="339.4" y="145" width="35.0" height="30" rx="4" fill="#DBEAFE" stroke="#93C5FD"/>
+  <rect x="374.4" y="145" width="7.4" height="30" rx="1" fill="#CBD5E1"/>
+  <text x="232.7" y="164" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FFFFFF">6830 MiB (100% GPU)</text>
+  <text x="356.9" y="164" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1E40AF">余1120</text>
+
+  <!-- Row 3: gemma4:e4b (removed, ~9600 MB weights alone!) -->
+  <text x="118" y="216" text-anchor="end" font-size="10.8" font-weight="700" class="mono" fill="#6B7280">gemma4:e4b</text>
+  <text x="118" y="229" text-anchor="end" font-size="8.6" fill="#991B1B">已淘汰删除</text>
+  <rect x="126" y="201" width="307.2" height="30" rx="4" fill="#EF4444" fill-opacity="0.82"/>
+  <text x="253.95" y="220" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FFFFFF">仅权重即 9.6 GB (严重超限溢出)</text>
+
+  <!-- Legend / takeaway -->
+  <rect x="26" y="248" width="432" height="36" rx="5" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="242" y="264" text-anchor="middle" font-size="9.5" fill="#1F2937">模型总盘占用由 <tspan font-weight="700">14.3 GB → 8.0 GB</tspan>（净省 6.3 GB）· 灰条为驱动预留 ~238 MiB</text>
+  <text x="242" y="278" text-anchor="middle" font-size="9" fill="#065F46">qwen3.5:4b 留有 2.8 GB 显存余量，可扩容 16K–32K 上下文支撑 RAG</text>
+
+  <!-- Right Card: Throughput & TTFT -->
+  <rect x="492" y="10" width="412" height="288" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="510" y="34" font-size="12.5" font-weight="700" fill="#111827">稳态生成速度与首字延迟（think=False）</text>
+  <text x="510" y="51" font-size="9.5" fill="#6B7280">Ollama v0.40.25 · runner=llamacpp · 6 题三域基线实测均值</text>
+
+  <!-- Baseline -->
+  <line x1="542" y1="216" x2="880" y2="216" stroke="#9CA3AF" stroke-width="1.2"/>
+  <line x1="542" y1="138.2" x2="880" y2="138.2" stroke="#E5E7EB" stroke-dasharray="3,3"/>
+  <text x="534" y="219" text-anchor="end" font-size="8.8" fill="#6B7280">0</text>
+  <text x="534" y="141.2" text-anchor="end" font-size="8.8" fill="#6B7280">50</text>
+  <text x="534" y="94.6" text-anchor="end" font-size="8.8" fill="#6B7280">80</text>
+  <text x="540" y="69" text-anchor="end" font-size="8.4" fill="#6B7280">tok/s</text>
+
+  <!-- Bar 1: qwen3.5:4b (76.9 tok/s peak avg excl outlier 47.3) -> note range 76.1-77.8 -->
+  <rect x="598" y="96.4" width="84" height="119.6" rx="4" fill="#059669"/>
+  <text x="640" y="89.4" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">76.9 tok/s</text>
+  <text x="640" y="233" text-anchor="middle" font-size="10.2" font-weight="700" class="mono" fill="#111827">qwen3.5:4b</text>
+  <text x="640" y="246" text-anchor="middle" font-size="8.8" fill="#4B5563">TTFT: 0.13–0.19s</text>
+
+  <!-- Bar 2: qwen3:8b (50.8 tok/s avg) -->
+  <rect x="744" y="137.0" width="84" height="79.0" rx="4" fill="#2563EB"/>
+  <text x="786" y="130.0" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">50.8 tok/s</text>
+  <text x="786" y="233" text-anchor="middle" font-size="10.2" font-weight="700" class="mono" fill="#111827">qwen3:8b</text>
+  <text x="786" y="246" text-anchor="middle" font-size="8.8" fill="#4B5563">TTFT: 0.04–0.12s</text>
+
+  <!-- Note box -->
+  <rect x="510" y="252" width="376" height="34" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="698" y="266" text-anchor="middle" font-size="9.1" font-weight="700" fill="#1E40AF">qwen3.5:4b 稳态吞吐快约 51%</text>
+  <text x="698" y="280" text-anchor="middle" font-size="8.7" fill="#1E3A8A">日常建议 think=False（复杂推导放宽 max_tokens≥1500）</text>
+</svg>
+
+</div>
+</body>
+</html>

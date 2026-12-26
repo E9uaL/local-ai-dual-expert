@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 310px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 7 · Day 2 两个隐蔽 WSL2 坑点排查路径</div>
+  <div class="subtitle">快速复盘代理劫持与空闲休眠的根因及绕过方法，供后续自动化脚本直接引用</div>
+  
+<svg viewBox="0 0 912 230" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  <!-- Left Panel: Proxy 502 Trap -->
+  <rect x="8" y="10" width="440" height="210" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="24" y="34" font-size="12" font-weight="700" fill="#111827">坑点 A · WSL2 本地请求误走代理报 502</text>
+
+  <!-- Bad Path -->
+  <rect x="24" y="54" width="98" height="36" rx="5" fill="#FFFFFF" stroke="#9CA3AF"/>
+  <text x="73" y="76" text-anchor="middle" font-size="9.5" class="mono" fill="#111827">Python urllib</text>
+  <rect x="156" y="54" width="138" height="36" rx="5" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="225" y="69" text-anchor="middle" font-size="9.2" font-weight="700" fill="#991B1B">http_proxy 劫持</text>
+  <text x="225" y="83" text-anchor="middle" font-size="8.4" class="mono" fill="#991B1B">no_proxy 仅含 &lt;local&gt;</text>
+  <rect x="328" y="54" width="102" height="36" rx="5" fill="#EF4444"/>
+  <text x="379" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">502 Bad Gateway</text>
+  <line x1="122" y1="72" x2="154" y2="72" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arrRed)"/>
+  <line x1="294" y1="72" x2="326" y2="72" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arrRed)"/>
+
+  <!-- Good Path -->
+  <rect x="24" y="114" width="98" height="36" rx="5" fill="#FFFFFF" stroke="#059669"/>
+  <text x="73" y="136" text-anchor="middle" font-size="9.5" class="mono" fill="#111827">Python / curl</text>
+  <rect x="156" y="114" width="138" height="36" rx="5" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="225" y="129" text-anchor="middle" font-size="9.2" font-weight="700" fill="#065F46">直连回环地址</text>
+  <text x="225" y="143" text-anchor="middle" font-size="8.4" class="mono" fill="#065F46">env -u *_proxy</text>
+  <rect x="328" y="114" width="102" height="36" rx="5" fill="#059669"/>
+  <text x="379" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">Ollama 200 OK</text>
+  <line x1="122" y1="132" x2="154" y2="132" stroke="#059669" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+  <line x1="294" y1="132" x2="326" y2="132" stroke="#059669" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+
+  <rect x="24" y="168" width="406" height="36" rx="5" fill="#F3F4F6" stroke="#D1D5DB"/>
+  <text x="227" y="183" text-anchor="middle" font-size="9.2" fill="#374151">根治建议：调用本地 API 时设置 <tspan class="mono" font-weight="700">NO_PROXY=127.0.0.1,localhost</tspan></text>
+  <text x="227" y="197" text-anchor="middle" font-size="8.9" fill="#6B7280">同理：大体积下载（GitHub / 阿里云源）直连 + aria2c 可提速至 30 MiB/s</text>
+
+  <!-- Right Panel: WSL2 Idle Sleep Trap -->
+  <rect x="464" y="10" width="440" height="210" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="480" y="34" font-size="12" font-weight="700" fill="#111827">坑点 B · WSL2 空闲休眠导致隧道空响应</text>
+
+  <rect x="480" y="54" width="118" height="44" rx="5" fill="#FFFFFF" stroke="#9CA3AF"/>
+  <text x="539" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111827">SSH 会话结束</text>
+  <text x="539" y="88" text-anchor="middle" font-size="8.6" fill="#6B7280">无前台 wsl 进程</text>
+
+  <rect x="628" y="54" width="118" height="44" rx="5" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="687" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#92400E">WSL2 自动休眠</text>
+  <text x="687" y="88" text-anchor="middle" font-size="8.5" class="mono" fill="#92400E">ollama inactive</text>
+
+  <rect x="776" y="54" width="112" height="44" rx="5" fill="#EF4444"/>
+  <text x="832" y="73" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">API 请求失败</text>
+  <text x="832" y="88" text-anchor="middle" font-size="8.4" fill="#FEE2E2">curl (52) Empty</text>
+
+  <line x1="598" y1="76" x2="626" y2="76" stroke="#D97706" stroke-width="1.6" marker-end="url(#arrAmber)"/>
+  <line x1="746" y1="76" x2="774" y2="76" stroke="#DC2626" stroke-width="1.6" marker-end="url(#arrRed)"/>
+
+  <!-- Recovery -->
+  <rect x="480" y="122" width="408" height="36" rx="5" fill="#ECFDF5" stroke="#6EE7B7"/>
+  <text x="684" y="144" text-anchor="middle" font-size="9.6" class="mono" font-weight="700" fill="#065F46">唤醒：wsl -d Ubuntu -- bash -c 'sudo systemctl start ollama'</text>
+
+  <rect x="480" y="168" width="408" height="36" rx="5" fill="#F3F4F6" stroke="#D1D5DB"/>
+  <text x="684" y="183" text-anchor="middle" font-size="9.1" fill="#374151">Day 5 自动化方案：调用前先执行唤醒探针，或评估 .wslconfig <tspan class="mono">vmIdleTimeout</tspan></text>
+  <text x="684" y="197" text-anchor="middle" font-size="8.8" fill="#6B7280">另注：OpenAI 兼容接口忽略 think:false，严格关闭须用原生 /api/chat</text>
+</svg>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #FFFFFF;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  color: #1F2937;
+  overflow: hidden;
+}
+.canvas {
+  width: 960px;
+  padding: 20px 24px 18px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+}
+.title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+.subtitle {
+  font-size: 11px;
+  color: #6B7280;
+  margin-bottom: 14px;
+}
+.mono {
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+svg { display: block; width: 100%; }
+
+.canvas { width: 960px; height: 470px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">图 1 · 三节点整体架构与数据流</div>
+  <div class="subtitle">办公笔记本负责控制调度，UGREEN NAS 负责 7×24 采集归档，RTX 4060 Ti 主机负责本地 SSD 推理与微调</div>
+  
+<svg viewBox="0 0 912 390" xmlns="http://www.w3.org/2000/svg">
+  
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#374151"/>
+  </marker>
+  <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+  </marker>
+  <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+  </marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>
+
+  <!-- Tailscale Network Zone -->
+  <rect x="8" y="8" width="896" height="374" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <rect x="24" y="0" width="290" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="169" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">私有加密边界：LAN / Tailscale (autogroup:member)</text>
+
+  <!-- Blocked shared badge -->
+  <rect x="652" y="0" width="236" height="20" rx="4" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="770" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#991B1B">外部共享 autogroup:shared 已阻断</text>
+
+  <!-- Office Laptop -->
+  <rect x="28" y="102" width="208" height="176" rx="8" fill="#FFFFFF" stroke="#374151" stroke-width="1.8"/>
+  <rect x="28" y="102" width="208" height="32" rx="8" fill="#111827"/>
+  <rect x="28" y="122" width="208" height="12" fill="#111827"/>
+  <text x="132" y="123" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">办公笔记本（控制端）</text>
+  <text x="44" y="156" font-size="11" fill="#374151">• 便携低功耗 Windows 终端</text>
+  <text x="44" y="176" font-size="11" fill="#374151">• 不承担推理或训练算力</text>
+  <rect x="42" y="192" width="180" height="30" rx="5" fill="#F3F4F6" stroke="#D1D5DB"/>
+  <text x="132" y="211" text-anchor="middle" font-size="10.5" class="mono" fill="#111827">SSH / VS Code Remote-SSH</text>
+  <rect x="42" y="230" width="180" height="30" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="132" y="249" text-anchor="middle" font-size="10.5" class="mono" fill="#1E40AF">127.0.0.1:11435 API 隧道</text>
+
+  <!-- UGREEN NAS -->
+  <rect x="366" y="42" width="250" height="296" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+  <rect x="366" y="42" width="250" height="32" rx="8" fill="#065F46"/>
+  <rect x="366" y="62" width="250" height="12" fill="#065F46"/>
+  <text x="491" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">UGREEN NAS (7×24 数据与调度)</text>
+  <text x="382" y="92" font-size="10" fill="#4B5563">DXP4800 · 4 vCPU · 7.5 GiB RAM · 3.6 TB</text>
+
+  <rect x="380" y="102" width="222" height="148" rx="6" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <text x="392" y="120" font-size="10.5" font-weight="700" class="mono" fill="#065F46">/volume1/local_ai_data</text>
+  <text x="392" y="139" font-size="10.5" fill="#1F2937">• <tspan class="mono" font-weight="700">raw/</tspan>      原始抓取语料 + SQLite</text>
+  <text x="392" y="159" font-size="10.5" fill="#1F2937">• <tspan class="mono" font-weight="700">cleaned/</tspan>  去重清洗文本 (RAG 源)</text>
+  <text x="392" y="179" font-size="10.5" fill="#1F2937">• <tspan class="mono" font-weight="700">datasets/</tspan> dataset_vN + eval_set</text>
+  <text x="392" y="199" font-size="10.5" fill="#1F2937">• <tspan class="mono" font-weight="700">artifacts/</tspan> LoRA / GGUF / 报告冷备</text>
+  <rect x="390" y="212" width="202" height="28" rx="4" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="491" y="230" text-anchor="middle" font-size="9.8" fill="#92400E">专用低权限 SMB 账号（与私人文件隔离）</text>
+
+  <rect x="380" y="262" width="222" height="60" rx="6" fill="#F3F4F6" stroke="#D1D5DB"/>
+  <text x="491" y="282" text-anchor="middle" font-size="10.5" font-weight="700" fill="#111827">Ubuntu KVM VM（2 vCPU / 2 GiB）</text>
+  <text x="491" y="300" text-anchor="middle" font-size="9.8" fill="#374151">Python 3.12 · httpx · trafilatura · cron</text>
+  <text x="491" y="314" text-anchor="middle" font-size="9.5" fill="#6B7280">轻量采集调度（禁跑重型浏览器爬虫）</text>
+
+  <!-- GPU Host -->
+  <rect x="678" y="42" width="210" height="296" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+  <rect x="678" y="42" width="210" height="32" rx="8" fill="#1E3A8A"/>
+  <rect x="678" y="62" width="210" height="12" fill="#1E3A8A"/>
+  <text x="783" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">4060 Ti 主机（算力节点）</text>
+  <text x="692" y="92" font-size="10" fill="#4B5563">i7-14700KF · 16GB RAM · 8GB VRAM</text>
+
+  <rect x="690" y="102" width="186" height="220" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="702" y="120" font-size="10.2" font-weight="700" class="mono" fill="#1E40AF">D:\WSL\Ubuntu (24.04)</text>
+  <text x="702" y="137" font-size="9.5" fill="#4B5563">10GB RAM 上限 · 12GB D盘 Swap</text>
+
+  <rect x="702" y="148" width="162" height="34" rx="4" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="783" y="169" text-anchor="middle" font-size="10.2" font-weight="700" fill="#111827">Ollama v0.40.25 (11434)</text>
+
+  <rect x="702" y="190" width="162" height="34" rx="4" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="783" y="211" text-anchor="middle" font-size="10.2" fill="#111827">qwen3.5:4b / qwen3:8b</text>
+
+  <rect x="702" y="232" width="162" height="36" rx="4" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="783" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="#111827">本地 SSD 缓存 (active_data)</text>
+  <text x="783" y="262" text-anchor="middle" font-size="9.2" fill="#6B7280">RAG 向量库 · QLoRA 训练</text>
+
+  <rect x="702" y="276" width="162" height="34" rx="4" fill="#F3F4F6" stroke="#D1D5DB"/>
+  <text x="783" y="297" text-anchor="middle" font-size="10" class="mono" fill="#111827">torch 2.16+cu132 / uv</text>
+
+  <!-- Arrows: Laptop -> NAS -->
+  <path d="M 236 162 L 364 162" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="255" y="140" width="90" height="17" rx="3" fill="#FFFFFF" stroke="#E5E7EB"/>
+  <text x="300" y="152" text-anchor="middle" font-size="9.5" fill="#374151">SSH 密钥管理</text>
+
+  <!-- Arrows: Laptop -> GPU Host (routed below NAS) -->
+  <path d="M 236 245 L 288 245 L 288 358 L 783 358 L 783 340" fill="none" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrBlue)"/>
+  <rect x="422" y="346" width="248" height="22" rx="4" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="546" y="361" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1E40AF">SSH 密钥 / 端口转发 11435→11434（禁用密码）</text>
+
+  <!-- Arrows: NAS <-> GPU Host -->
+  <path d="M 616 170 L 676 170" fill="none" stroke="#059669" stroke-width="1.7" marker-end="url(#arrGreen)"/>
+  <text x="646" y="162" text-anchor="middle" font-size="9.2" font-weight="700" fill="#065F46">拉取同步</text>
+
+  <path d="M 676 218 L 616 218" fill="none" stroke="#D97706" stroke-width="1.7" stroke-dasharray="5,3" marker-end="url(#arrAmber)"/>
+  <text x="646" y="210" text-anchor="middle" font-size="9.2" font-weight="700" fill="#92400E">产物回传</text>
+
+  <!-- Warning badge between NAS and GPU Host -->
+  <rect x="620" y="246" width="54" height="36" rx="4" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="647" y="261" text-anchor="middle" font-size="8.6" font-weight="700" fill="#991B1B">禁直接读</text>
+  <text x="647" y="274" text-anchor="middle" font-size="8.6" font-weight="700" fill="#991B1B">SMB训练</text>
+</svg>
+
+</div>
+</body>
+</html>
