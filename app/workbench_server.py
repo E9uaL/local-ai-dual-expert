@@ -158,9 +158,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <button class="mode active-pe" id="btnPE" onclick="setMode('pe')">电力电子专家（知乎创作）</button>
       <button class="mode" id="btnNAS" onclick="setMode('nas')">NAS 运维与数据后端专家</button>
       <select id="collectionSelect" title="知识库集合">
-        <option value="auto">自动匹配电力电子三库</option>
-        <option value="kb_pe_fundamentals">仅基础 (fundamentals)</option>
-        <option value="kb_pe_frontier">仅前沿 (frontier)</option>
+        <option value="auto">自动匹配电力电子四库</option>
+        <option value="kb_pe_fundamentals">仅基础与原理 (fundamentals)</option>
+        <option value="kb_pe_datasheets">仅器件手册 (datasheets)</option>
+        <option value="kb_pe_frontier">仅前沿与电能质量 (frontier)</option>
         <option value="kb_pe_sim_code">仅仿真/编程 (sim_code)</option>
       </select>
       <select id="modelSelect" title="本地模型">
@@ -855,24 +856,36 @@ class WorkbenchState:
             cols = ["kb_nas_ops"]
             min_dense = 0.50
         else:
-            if collection in ("kb_pe_fundamentals", "kb_pe_frontier", "kb_pe_sim_code"):
+            if collection in ("kb_pe_fundamentals", "kb_pe_datasheets", "kb_pe_frontier", "kb_pe_sim_code"):
                 cols = [collection]
             else:
-                cols = ["kb_pe_fundamentals", "kb_pe_frontier", "kb_pe_sim_code"]
+                cols = ["kb_pe_fundamentals", "kb_pe_datasheets", "kb_pe_frontier", "kb_pe_sim_code"]
             min_dense = 0.55
 
         hits = []
-        per_k = 3 if len(cols) == 1 else 2
+        per_k = 6 if cols == ["kb_pe_datasheets"] else (4 if len(cols) == 1 else 2)
         for c in cols:
             if c in self.retriever.cols:
-                hits.extend(self.retriever.search(c, question, top_k=per_k))
-        hits.sort(key=lambda x: x["dense_score"], reverse=True)
-        hits = hits[:4]
+                for item in self.retriever.search(c, question, top_k=per_k):
+                    item["collection"] = c
+                    hits.append(item)
+        # Keep RRF order for explicit datasheet lookup (exact part-number BM25 matters most!)
+        if cols != ["kb_pe_datasheets"]:
+            hits.sort(key=lambda x: x["dense_score"], reverse=True)
+        hits = hits[: (6 if cols == ["kb_pe_datasheets"] else 4)]
 
-        # RAG relevance gate: NEVER force-feed unrelated cards (prevents "Frankenstein stitching")
-        top_dense = round(float(hits[0]["dense_score"]), 4) if hits else 0.0
-        accepted_hits = [h for h in hits if float(h["dense_score"]) >= min_dense]
-        filtered_hits = [h for h in hits if float(h["dense_score"]) < min_dense]
+        # RAG relevance gate: NEVER force-feed unrelated cards (prevents "Frankenstein stitching").
+        # Cross-lingual English datasheets also accept strong exact BM25 hits (e.g., part numbers like T2481N28TOF).
+        def _is_accepted(h: dict) -> bool:
+            if float(h["dense_score"]) >= min_dense:
+                return True
+            if h.get("collection") == "kb_pe_datasheets" and float(h.get("bm25_score", 0.0)) >= 12.0:
+                return True
+            return False
+
+        top_dense = round(max((float(h["dense_score"]) for h in hits), default=0.0), 4)
+        accepted_hits = [h for h in hits if _is_accepted(h)]
+        filtered_hits = [h for h in hits if not _is_accepted(h)]
         low_confidence = len(accepted_hits) == 0
 
         if mode == "nas":
@@ -889,7 +902,7 @@ class WorkbenchState:
                     "涉及 sudo、修改配置或删除数据的命令必须标注风险与回滚方式，并提醒人工确认执行（HITL）。"
                     "结尾标注引用来源 [来源: ...]。"
                 )
-                ctx = "\n\n".join(f"[来源: {h['chunk_id']}]\n{h['text']}" for h in accepted_hits)
+                ctx = "\n\n".join(f"[文档: {h['title']} | 来源: {h['chunk_id']}]\n{h['text']}" for h in accepted_hits)
                 user_prompt = f"参考资料：\n{ctx}\n\n问题：{question}"
         else:
             if low_confidence:
@@ -906,7 +919,7 @@ class WorkbenchState:
                     "优先依据下方参考资料回答并标注 [来源: ...]；公式使用规范 LaTeX；"
                     "若资料仅覆盖部分内容，请严格区分「资料明确结论」与「通用工程共识」，严禁强行套用无关拓扑或编造器件型号与参数。"
                 )
-                ctx = "\n\n".join(f"[来源: {h['chunk_id']}]\n{h['text']}" for h in accepted_hits)
+                ctx = "\n\n".join(f"[文档: {h['title']} | 来源: {h['chunk_id']}]\n{h['text']}" for h in accepted_hits)
                 user_prompt = f"参考资料：\n{ctx}\n\n问题：{question}"
         # Adaptive context window tuned for RTX 4060 Ti 8GB VRAM; unlimited output tokens (-1) with 300s backend fuse
         ctx_map = {
@@ -958,7 +971,8 @@ class WorkbenchState:
                 "chunk_id": h["chunk_id"],
                 "title": h["title"],
                 "dense_score": round(float(h["dense_score"]), 4),
-                "accepted": float(h["dense_score"]) >= min_dense,
+                "bm25_score": round(float(h.get("bm25_score", 0.0)), 2),
+                "accepted": _is_accepted(h),
                 "snippet": h["text"][:160].replace("\n", " "),
             }
             for h in hits

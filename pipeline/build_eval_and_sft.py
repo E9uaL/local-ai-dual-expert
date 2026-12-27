@@ -209,6 +209,48 @@ EVAL_SET: list[dict] = [
         "must_not_claim": ["可同时跑满 4G+2G+爬虫集群"],
         "reference_answer": "宿主机总内存仅 7.5 GiB（Ubuntu 运行后约余 4.9 GiB），启动 4 GiB Windows VM 前须先关闭 Ubuntu VM 以防 OOM。",
     },
+    # --- DVR / Fab power quality (2) ---
+    {
+        "id": "eval_pef_08",
+        "domain": "pe_fundamentals",
+        "question": "工业电力电子中的 DVR 全称是什么？其旁路模块典型两级结构由哪两部分组成，各自承担什么作用？",
+        "must_include": ["Dynamic Voltage Restorer", "静态旁路", "SCR", "机械旁路"],
+        "must_not_claim": ["分布式电压调节器", "监控录像"],
+        "reference_answer": "DVR 为动态电压恢复器（Dynamic Voltage Restorer）；旁路模块典型由反并联晶闸管（SCR）静态旁路（毫秒级快速导通护主逆变器）与机械旁路接触器/断路器（稳态直通或检修低损耗承流）组成。",
+    },
+    {
+        "id": "eval_pef_09",
+        "domain": "pe_fundamentals",
+        "question": "半导体 Fab 厂评估电压暂降耐受与公共连接点谐波限值分别常依据哪两项标准？APF 与无源 LC 滤波选型有何关键区别？",
+        "must_include": ["SEMI F47", "IEEE 519", "APF", "谐振"],
+        "must_not_claim": ["无源LC无任何谐振风险"],
+        "reference_answer": "电压暂降耐受常依据 SEMI F47，PCC 谐波限值常依据 IEEE 519；APF 主动注入反相谐波电流适应宽频动态负荷且无 LC 谐振风险，无源 LC 仅针对固定特征次谐波且须防并联谐振放大。",
+    },
+    # --- pe_datasheets (3, grounded in real vendor SCR PDFs) ---
+    {
+        "id": "eval_peds_01",
+        "domain": "pe_datasheets",
+        "question": "根据 Infineon T2481N28TOF 晶闸管数据手册，其典型关断时间 t_q、维持电流上限 I_H 与掣住电流上限 I_L 分别是多少？",
+        "must_include": ["400", "300", "1500"],
+        "must_not_claim": [],
+        "reference_answer": "依据 Infineon T2481N28TOF 手册，t_q 典型值为 400 µs（v_RM=100 V, dv_D/dt=20 V/µs, -di_T/dt=10 A/µs），I_H ≤ 300 mA，I_L ≤ 1500 mA。",
+    },
+    {
+        "id": "eval_peds_02",
+        "domain": "pe_datasheets",
+        "question": "对比 Vishay 相控晶闸管 VS-ST180S 与快速逆变晶闸管 VSK.F180..P 的关断时间 t_q 和临界电压上升率 (dv/dt)_cr。",
+        "must_include": ["100", "500", "1000"],
+        "must_not_claim": [],
+        "reference_answer": "VS-ST180S 典型 t_q=100 µs、(dv/dt)_cr=500 V/µs；快速逆变 SCR VSK.F180..P 的 t_q=20~25 µs、(dv/dt)_cr=1000 V/µs。",
+    },
+    {
+        "id": "eval_peds_03",
+        "domain": "pe_datasheets",
+        "question": "根据 Littelfuse AN1002 与 Infineon AN2012-01，SCR 擎住电流 I_L 与维持电流 I_H 谁更大？低反偏电压（如反并联二极管导通）下关断时间 t_q 会怎么变化？",
+        "must_include": ["I_L", "I_H", "30%"],
+        "must_not_claim": ["I_L小于I_H", "零反压可加快恢复"],
+        "reference_answer": "擎住电流 I_L 大于维持电流 I_H（吸合阈值高于释放阈值）；反并联二极管低反偏工况下电荷抽取变慢，t_q 约增加 30%。",
+    },
 ]
 
 # High-signal style SFT seed (Zhihu technical tone + LaTeX + structured code + HITL ops tone)

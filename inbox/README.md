@@ -4,7 +4,8 @@
 
 | 子目录 | 放入内容 | 目标集合 |
 | :--- | :--- | :--- |
-| `pe_fundamentals/` | TI / Infineon / ST / ADI / ROHM 应用笔记 PDF、教科书笔记 Markdown、器件手册摘录 | `kb_pe_fundamentals` |
+| `pe_fundamentals/` | 精炼教科书笔记、标准要点摘录与核心公式卡片（Markdown/TXT，保持小而精） | `kb_pe_fundamentals` |
+| `pe_datasheets/` | 大体积厂商器件数据手册、应用笔记 PDF（如 SCR/SiC/GaN/IGBT/DVR/UPS 规格书，独立建库避免稀释基础卡片） | `kb_pe_datasheets` |
 | `pe_frontier/` | 关注的会议/期刊论文 PDF（APEC/TPEL/JESTPE/arXiv）与综述笔记 | `kb_pe_frontier` |
 | `pe_sim_code/` | PLECS / Simulink / LTspice 教程与仿真记录、TI C2000 / STM32 HRTIM / Python 电力电子源码 | `kb_pe_sim_code` |
 | `nas_ops/` | 个人 UGOS Pro / Docker / KVM 排障记录（**务必脱敏，不含密码/真实 IP**） | `kb_nas_ops` |

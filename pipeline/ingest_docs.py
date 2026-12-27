@@ -2,7 +2,8 @@
 """Ingest user-dropped PDF/Markdown/TXT files from inbox/ into cleaned RAG JSONL & SFT drafts.
 
 Expected folder layout under <data_dir>/inbox/:
-  pe_fundamentals/  -> cleaned/kb_pe_fundamentals_inbox.jsonl  (TI/Infineon/ST app notes, textbooks)
+  pe_fundamentals/  -> cleaned/kb_pe_fundamentals_inbox.jsonl  (concise textbook notes, app summary cards)
+  pe_datasheets/    -> cleaned/kb_pe_datasheets_inbox.jsonl    (large vendor PDF datasheets & handbooks)
   pe_frontier/      -> cleaned/kb_pe_frontier_inbox.jsonl      (new paper PDFs, frontier notes)
   pe_sim_code/      -> cleaned/kb_pe_sim_code_inbox.jsonl      (PLECS/LTspice/C2000/Python docs)
   nas_ops/          -> cleaned/kb_nas_ops_inbox.jsonl          (UGOS Pro personal runbooks)
@@ -23,6 +24,7 @@ from pathlib import Path
 
 RAG_FOLDERS = {
     "pe_fundamentals": "kb_pe_fundamentals",
+    "pe_datasheets": "kb_pe_datasheets",
     "pe_frontier": "kb_pe_frontier",
     "pe_sim_code": "kb_pe_sim_code",
     "nas_ops": "kb_nas_ops",

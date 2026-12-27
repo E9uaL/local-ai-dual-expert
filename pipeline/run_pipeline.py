@@ -123,6 +123,7 @@ def sync_scripts_to_gpu() -> None:
     files = [
         PIPELINE_DIR / "rag_engine.py",
         PIPELINE_DIR / "eval_runner.py",
+        PIPELINE_DIR / "ingest_docs.py",
         PIPELINE_DIR / "train_qlora.py",
     ]
     with tempfile.TemporaryDirectory() as td:

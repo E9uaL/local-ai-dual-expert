@@ -17,7 +17,7 @@ BASE_URL = "http://127.0.0.1:11434"
 
 
 def norm_text(s: str) -> str:
-    return s.lower().replace(" ", "").replace("\n", "").replace("`", "")
+    return s.lower().replace(" ", "").replace("\n", "").replace("`", "").replace("\\", "")
 
 
 def call_ollama(model: str, system: str, user: str, think: bool = False, num_ctx: int = 4096) -> tuple[str, float]:
@@ -123,17 +123,24 @@ def main() -> int:
         sources = []
         if args.mode == "rag" and retriever is not None:
             col = DOMAIN_TO_COLLECTION[dom]
-            hits = retriever.search(col, q, top_k=args.top_k)
+            eff_k = max(args.top_k, 6) if dom == "pe_datasheets" else args.top_k
+            hits = retriever.search(col, q, top_k=eff_k)
             ctx_blocks = []
             for i, h in enumerate(hits, 1):
                 sources.append(h["chunk_id"])
-                ctx_blocks.append(f"[参考{i} | 来源: {h['chunk_id']}]\n{h['text']}")
+                ctx_blocks.append(f"[参考{i} | 文档: {h['title']} | 来源: {h['chunk_id']}]\n{h['text']}")
             ctx = "\n\n".join(ctx_blocks)
             top_dense = hits[0]["dense_score"] if hits else 0.0
+            eff_ctx = 6144 if dom == "pe_datasheets" else 4096
             if dom == "nas_ops":
                 sys_prompt = (
                     "你是 UGREEN NAS (UGOS Pro) 运维助手。严格依据下方参考资料回答，禁止编造未证实的机制；"
                     "给出精确只读命令，涉及修改/删除须提醒人工确认并标注来源。控制回答在 260 字以内。"
+                )
+            elif dom == "pe_datasheets":
+                sys_prompt = (
+                    "你是严谨的电力电子器件手册查表专家。严格依据下方厂商数据手册/应用笔记摘录精确抄录型号、单位、测试条件与数值，"
+                    "禁止编造未出现的参数；结尾标注来源 [来源: ...]。控制在 280 字以内。"
                 )
             elif dom == "pe_frontier" or top_dense < args.min_dense:
                 # Confidence-gated mode: prevent over-refusal on broad synthesis questions
@@ -149,13 +156,14 @@ def main() -> int:
                 )
             user_prompt = f"参考资料：\n{ctx}\n\n问题：{q}"
         else:
+            eff_ctx = 4096
             if dom == "nas_ops":
                 sys_prompt = "你是 UGREEN NAS (UGOS Pro) 运维助手。回答准确简洁，控制在 260 字以内。"
             else:
                 sys_prompt = "你是电力电子与仿真编程技术专家。回答准确简洁，控制在 280 字以内。"
             user_prompt = q
 
-        ans, elapsed = call_ollama(args.model, sys_prompt, user_prompt, think=False)
+        ans, elapsed = call_ollama(args.model, sys_prompt, user_prompt, think=False, num_ctx=eff_ctx)
         sc = score_item(ans, item["must_include"], item["must_not_claim"])
         rec = {
             "id": item["id"],

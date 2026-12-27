@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Four-collection lightweight Hybrid RAG engine (CPU Dense + BM25/Exact via RRF).
+"""Five-collection lightweight Hybrid RAG engine (CPU Dense + BM25/Exact via RRF).
 
 Collections (physically isolated index files under rag_store/):
-  - kb_pe_fundamentals : curated power electronics theory, formulas, WBG, magnetics, control
-  - kb_pe_frontier     : arXiv power electronics frontier abstracts
+  - kb_pe_fundamentals : curated power electronics theory, formulas, WBG, magnetics, control, DVR/Fab PQ
+  - kb_pe_datasheets   : large vendor PDF datasheets & handbooks (isolated so they never dilute formula cards)
+  - kb_pe_frontier     : arXiv power electronics & power quality frontier abstracts
   - kb_pe_sim_code     : curated PLECS/LTspice/Python/C2000 cards + arXiv sim/MCU papers
   - kb_nas_ops         : UGOS Pro runbooks + desensitized NAS_CHANGELOG.md
 
@@ -23,6 +24,7 @@ import numpy as np
 
 COLLECTION_SOURCES: dict[str, list[str]] = {
     "kb_pe_fundamentals": ["kb_pe_fundamentals.jsonl", "kb_pe_fundamentals_inbox.jsonl"],
+    "kb_pe_datasheets": ["kb_pe_datasheets.jsonl", "kb_pe_datasheets_inbox.jsonl"],
     "kb_pe_frontier": ["kb_pe_frontier_cards.jsonl", "kb_pe_frontier.jsonl", "kb_pe_frontier_inbox.jsonl"],
     "kb_pe_sim_code": ["kb_pe_sim_code.jsonl", "kb_pe_sim_code_papers.jsonl", "kb_pe_sim_code_inbox.jsonl"],
     "kb_nas_ops": ["kb_nas_ops.jsonl", "kb_nas_ops_inbox.jsonl"],
@@ -30,12 +32,39 @@ COLLECTION_SOURCES: dict[str, list[str]] = {
 
 DOMAIN_TO_COLLECTION: dict[str, str] = {
     "pe_fundamentals": "kb_pe_fundamentals",
+    "pe_datasheets": "kb_pe_datasheets",
     "pe_frontier": "kb_pe_frontier",
     "pe_sim_code": "kb_pe_sim_code",
     "nas_ops": "kb_nas_ops",
 }
 
 TOKEN_RE = re.compile(r"[a-zA-Z0-9_:/.-]{2,}|[\u4e00-\u9fff]{1,2}")
+
+# Lightweight CN->EN power-electronics query expansion for cross-lingual BM25 lookup on vendor datasheets
+PE_CN_EN_EXPANSION: dict[str, str] = {
+    "关断时间": "turn-off time tq",
+    "维持电流": "holding current ih haltestrom",
+    "擎住电流": "latching current il einraststrom",
+    "掣住电流": "latching current il einraststrom",
+    "电压上升率": "dv/dt blocking off-state voltage critical rate",
+    "临界电压上升率": "dv/dt maximum critical rate",
+    "反偏": "commutation voltage reverse recovery antiparallel",
+    "反向恢复": "reverse recovery trr qr irm",
+    "反并联": "antiparallel free wheeling commutation voltage",
+    "相控": "phase control thyristor",
+    "快速逆变": "fast turn-off inverter",
+    "晶闸管": "thyristor scr",
+    "浪涌电流": "surge current itsm i2t",
+    "通态": "on-state vt",
+    "栅极": "gate trigger ig vg",
+    "热阻": "thermal resistance rth",
+    "旁路": "bypass static switch",
+}
+
+
+def expand_query_bilingual(query: str) -> str:
+    extra = [en for cn, en in PE_CN_EN_EXPANSION.items() if cn in query]
+    return f"{query} {' '.join(extra)}" if extra else query
 
 
 def tokenize(text: str) -> list[str]:
@@ -141,36 +170,41 @@ class HybridRetriever:
             embs = np.load(npy)
             docs = json.loads(js.read_text(encoding="utf-8"))
             tokenized = [tokenize(f"{d.get('title','')} {d.get('text','')}") for d in docs]
+            tfs = [Counter(tks) for tks in tokenized]
+            dls = [len(tks) for tks in tokenized]
             df = Counter()
-            for tks in tokenized:
-                for t in set(tks):
+            for tf in tfs:
+                for t in tf:
                     df[t] += 1
-            avgdl = sum(len(tks) for tks in tokenized) / max(len(tokenized), 1)
+            avgdl = sum(dls) / max(len(dls), 1)
             self.cols[col] = {
                 "embs": embs,
                 "docs": docs,
-                "tokenized": tokenized,
+                "tfs": tfs,
+                "dls": dls,
                 "df": df,
                 "avgdl": avgdl,
                 "N": len(docs),
             }
 
     def _bm25_scores(self, col_data: dict, query: str, k1: float = 1.5, b: float = 0.75) -> np.ndarray:
-        q_tokens = tokenize(query)
+        q_tokens = tokenize(expand_query_bilingual(query))
         N = col_data["N"]
         avgdl = col_data["avgdl"]
         df = col_data["df"]
+        tfs = col_data["tfs"]
+        dls = col_data["dls"]
         scores = np.zeros(N, dtype=np.float32)
-        for i, d_tokens in enumerate(col_data["tokenized"]):
-            tf = Counter(d_tokens)
-            dl = len(d_tokens)
+        for i in range(N):
+            tf = tfs[i]
+            dl = dls[i]
             s = 0.0
             for qt in q_tokens:
-                if qt not in tf:
+                f = tf.get(qt, 0)
+                if f == 0:
                     continue
                 n_q = df[qt]
                 idf = math.log(1.0 + (N - n_q + 0.5) / (n_q + 0.5))
-                f = tf[qt]
                 s += idf * (f * (k1 + 1.0)) / (f + k1 * (1.0 - b + b * dl / max(avgdl, 1.0)))
             scores[i] = s
         return scores
